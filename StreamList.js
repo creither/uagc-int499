@@ -1,33 +1,41 @@
 import React, { useState } from "react";
+import { FaTrash, FaEdit, FaCheck } from "react-icons/fa";
 
-function StreamList({ movies, addMovie }) {
+function StreamList({
+  movies,
+  addMovie,
+  deleteMovie,
+  toggleMovie,
+  editMovie,
+}) {
   const [movieTitle, setMovieTitle] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [editText, setEditText] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (movieTitle.trim() === "") {
-      return;
-    }
-
-    console.log(movieTitle);
+    if (!movieTitle.trim()) return;
 
     addMovie(movieTitle);
-
     setMovieTitle("");
   };
 
+  const saveEdit = (id) => {
+    if (!editText.trim()) return;
+
+    editMovie(id, editText);
+    setEditingId(null);
+    setEditText("");
+  };
+
   return (
-    <div className="page">
-      <h1>Welcome to StreamList</h1>
-
-      <p>Add your favorite movies to your streaming list.</p>
-
+    <div>
       <form onSubmit={handleSubmit}>
         <input
           type="text"
-          placeholder="Enter Movie Title"
           value={movieTitle}
+          placeholder="Add Movie"
           onChange={(e) => setMovieTitle(e.target.value)}
         />
 
@@ -36,15 +44,78 @@ function StreamList({ movies, addMovie }) {
         </button>
       </form>
 
-      <div className="movie-list">
-        <h3>My Stream List</h3>
+      {movies.length === 0 ? (
+        <p>No movies added yet.</p>
+      ) : (
+        <ul className="movieList">
+          {movies.map((movie) => (
+            <li key={movie.id}>
+              {editingId === movie.id ? (
+                <>
+                  <input
+                    value={editText}
+                    onChange={(e) =>
+                      setEditText(e.target.value)
+                    }
+                  />
 
-        <ul>
-          {movies.map((movie, index) => (
-            <li key={index}>{movie}</li>
+                  <button
+                    onClick={() => saveEdit(movie.id)}
+                  >
+                    Save
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span
+                    style={{
+                      textDecoration: movie.completed
+                        ? "line-through"
+                        : "none",
+                    }}
+                  >
+                    {movie.title}
+                  </span>
+
+                  <button
+                    aria-label="Mark as watched"
+                    onClick={() =>
+                      toggleMovie(movie.id)
+                    }
+                  >
+                    <FaCheck />
+                  </button>
+
+                  <button
+                    aria-label="Edit movie"
+                    onClick={() => {
+                      setEditingId(movie.id);
+                      setEditText(movie.title);
+                    }}
+                  >
+                    <FaEdit />
+                  </button>
+
+                  <button
+                    aria-label="Delete movie"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "Delete this movie?"
+                        )
+                      ) {
+                        deleteMovie(movie.id);
+                      }
+                    }}
+                  >
+                    <FaTrash />
+                  </button>
+                </>
+              )}
+            </li>
           ))}
         </ul>
-      </div>
+      )}
     </div>
   );
 }
